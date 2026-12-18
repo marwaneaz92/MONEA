@@ -48,6 +48,8 @@ jobs:
             [ ! -f app.js ] || cp -f app.js www/
             [ ! -f style.css ] || cp -f style.css www/
             [ ! -f manifest.json ] || cp -f manifest.json www/
+            [ ! -f favicon.png ] || cp -f favicon.png www/
+            [ ! -f monea-icon.png ] || cp -f monea-icon.png www/
           else
             SOURCE_DIR=$(find . -type f -name index.html \
               -not -path './.git/*' \
@@ -66,6 +68,23 @@ jobs:
           test -f www/index.html || { echo "ERROR: www/index.html is missing"; exit 1; }
           echo "Web assets ready:"
           ls -la www/
+
+      - name: Apply MONEA launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          source = Image.open("monea-icon.png").convert("RGBA")
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
+          for density, size in sizes.items():
+              folder = f"android/app/src/main/res/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+              icon = source.resize((size,size), Image.Resampling.LANCZOS)
+              icon.save(f"{folder}/ic_launcher.png")
+              icon.save(f"{folder}/ic_launcher_round.png")
+          print("MONEA launcher icon applied.")
+          PY
 
       - name: Copy web assets and sync plugins
         run: |
