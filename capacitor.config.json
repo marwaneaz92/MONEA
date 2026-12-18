@@ -1,0 +1,6 @@
+{
+  "appId": "com.monea.money",
+  "appName": "MONEA",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
