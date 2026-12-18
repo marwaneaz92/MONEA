@@ -11,3 +11,6 @@ Open `index.html` in a browser or deploy the repository with GitHub Pages. On An
 3. Download the `monea-debug-apk` artifact from the completed workflow.
 
 The APK workflow wraps this web app with Capacitor. The app is a starter release; test the generated APK and review privacy/data backup before public publishing. Local browser data is not automatically synced between devices.
+
+
+Update: includes transaction edit/delete, local-date handling, MONEA wallet icon in app header, web favicon and Android launcher icon. GitHub Actions builds with Java 21.
