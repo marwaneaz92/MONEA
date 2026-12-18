@@ -1,0 +1,9 @@
+{
+  "name": "MONEA Money Manager",
+  "short_name": "MONEA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f5f8",
+  "theme_color": "#16a34a",
+  "icons": []
+}
