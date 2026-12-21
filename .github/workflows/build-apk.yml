@@ -14,61 +14,21 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Install Capacitor
+      - name: Install and test
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-      - name: Configure Capacitor
+          npm install
+          npm test
+      - name: Prepare Android project
         run: |
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.monea.money",
-            "appName": "MONEA",
-            "webDir": "www",
-            "bundledWebRuntime": false
-          }
-          EOF
+          mkdir -p www
+          cp index.html app.js style.css manifest.json sw.js favicon.png monea-icon.png www/
           npx cap add android
-      - name: Prepare web assets
-        shell: bash
-        run: |
-          set -e
-          if [ -f "www/index.html" ]; then
-            echo "Web assets already exist in www/"
-          elif [ -f "index.html" ]; then
-            echo "Found index.html in repository root; moving web files into www/"
-            mkdir -p www
-            cp -f index.html www/
-            [ ! -f app.js ] || cp -f app.js www/
-            [ ! -f style.css ] || cp -f style.css www/
-            [ ! -f manifest.json ] || cp -f manifest.json www/
-            [ ! -f favicon.png ] || cp -f favicon.png www/
-            [ ! -f monea-icon.png ] || cp -f monea-icon.png www/
-          else
-            SOURCE_DIR=$(find . -type f -name index.html \
-              -not -path './.git/*' \
-              -not -path './node_modules/*' \
-              -not -path './android/*' \
-              -not -path './www/*' \
-              -print -quit | xargs -r dirname)
-            if [ -z "$SOURCE_DIR" ] || [ "$SOURCE_DIR" = "." ]; then
-              echo "ERROR: index.html not found. Upload the MONEA web app files (index.html, app.js, style.css) to the repository."
-              exit 1
-            fi
-            echo "Found web app in $SOURCE_DIR; copying it into www/"
-            mkdir -p www
-            cp -a "$SOURCE_DIR"/. www/
-          fi
-          test -f www/index.html || { echo "ERROR: www/index.html is missing"; exit 1; }
-          echo "Web assets ready:"
-          ls -la www/
-
       - name: Apply MONEA launcher icon
         run: |
           python3 -m pip install --quiet pillow
@@ -83,12 +43,13 @@ jobs:
               icon = source.resize((size,size), Image.Resampling.LANCZOS)
               icon.save(f"{folder}/ic_launcher.png")
               icon.save(f"{folder}/ic_launcher_round.png")
+          import shutil
+          shutil.rmtree("android/app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
           print("MONEA launcher icon applied.")
           PY
 
       - name: Copy web assets and sync plugins
         run: |
-          npx cap copy android
           npx cap sync android
       - name: Build debug APK
         run: |
