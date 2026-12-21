@@ -1,0 +1,20 @@
+const {JSDOM}=require("jsdom"),fs=require("fs"),assert=require("assert");
+const w=new JSDOM(fs.readFileSync("index.html","utf8").replace(/<script.*?<\/script>/,""),{runScripts:"outside-only",url:"https://x.test/"}).window;
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event("close"))};
+w.eval(fs.readFileSync("app.js","utf8"));
+const $=i=>w.document.getElementById(i),data=()=>JSON.parse(w.localStorage.monea_data);
+const ok=async()=>{const d=$("askDialog");if(!$("askInput").hidden)$("askInput").value="40";d.returnValue="ok";d.close();await new Promise(r=>setTimeout(r,5))};
+const submit=async(f,v)=>{for(const k in v)$(k).value=v[k];$(f).dispatchEvent(new w.Event("submit",{cancelable:true}));await new Promise(r=>setTimeout(r,5))};
+(async()=>{
+assert($("entryName")&&$("loanTotal"),"inputs survive translation");
+w.document.querySelector('[data-type="income"]').click();await submit("entryForm",{entryName:"Pay",entryAmount:"100"});
+assert.equal(data().tx.length,1);
+$("loanBtn").click();await submit("loanForm",{loanName:"L",loanTotal:"100",loanPaid:"10"});
+$("loanList").querySelector("button").click();await ok();
+assert.equal(data().tx.length,2);assert($("loanList").textContent.includes("50.00"));
+$("transactions").querySelectorAll(".tx")[1].querySelector("button:last-child").click();await ok();
+assert($("loanList").textContent.includes("90.00"),"delete restores remaining");
+$("fixedBtn").click();await submit("fixedForm",{fixedName:"Net",fixedAmount:"20",fixedDay:"31"});
+$("billList").querySelector("button").click();await ok();
+assert.equal(data().tx.filter(x=>x.billId).length,1);
+console.log("All tests passed")})().catch(e=>{console.error(e);process.exit(1)});

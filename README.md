@@ -14,3 +14,8 @@ The APK workflow wraps this web app with Capacitor. The app is a starter release
 
 
 Update: includes transaction edit/delete, local-date handling, MONEA wallet icon in app header, web favicon and Android launcher icon. GitHub Actions builds with Java 21.
+
+## Data safety
+Use Settings → Backup regularly. Each GitHub debug APK may be signed with a new key, so Android can require uninstalling the old app first, which erases its data. Back up before updating, then restore.
+
+Tests: `npm install && npm test`
